@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weißt du noch, 2026?</title>
+<meta name="claude:search" content="Ein Familienspiel als Jahresrückblick auf 2026 für Menschen von 10 bis 85. Teams wählen Monate auf einem illustrierten Abreißkalender und bekommen Schätzfragen, echte oder erfundene Meldungen, Erklär- und Pantomimekarten sowie Gesprächsfragen. Mit Punktestand, Minutenuhr und Finale. Quizspiel, Partyspiel, Silvesterspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#cf2430;--deep:#a3131f;--paper:#fffdf8;--ink:#2b0f12;--sun:#ffd23f;--pink:#ffc2cc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--red:#8c1420;--deep:#640c16}}
+:root[data-theme=dark]{--red:#8c1420;--deep:#640c16}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:#fff;font:600 18px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Paytone One","Arial Black",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4.4vw,38px)}h3{font-size:20px}
+p{margin:0;max-width:62ch}
+main,.wrap{max-width:1180px;margin:auto;padding:clamp(20px,4vw,44px) max(4vw,16px)}
+button,input,select{font:inherit;font-size:18px;min-height:48px;border-radius:10px;border:0}
+button{cursor:pointer;padding:10px 20px;font-weight:800;background:var(--sun);color:var(--ink)}
+button.alt{background:var(--deep);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#start{display:grid;gap:22px}
+#setup{background:var(--deep);border-radius:16px;padding:clamp(16px,3vw,28px);display:grid;gap:18px}
+#names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#names label{display:grid;gap:4px;font-size:16px}
+input[type=text]{width:100%;background:var(--paper);color:var(--ink);padding:8px 14px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0}
+.pick legend{padding:0 0 8px;font-size:16px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:block;padding:10px 16px;border-radius:10px;border:2px solid #fff;min-height:48px}
+.pick input:checked+span{background:#fff;color:var(--ink)}
+.pick input:focus-visible+span{outline:4px solid var(--sun);outline-offset:2px}
+</style>
+<section id="start">
+  <div style="display:grid;gap:10px">
+    <h1>Weißt du noch, 2026?</h1>
+    <p>Zwölf Monate zum Schätzen, Schwindeln, Vorspielen und Erzählen. Bildet 2 bis 4 Teams und mischt die Generationen.</p>
+  </div>
+  <form id="setup">
+    <div id="names"></div>
+    <div class="row"><button type="button" class="alt" id="more" style="background:var(--red)">Team dazu</button><button type="button" class="alt" id="less" style="background:var(--red)">Team weg</button></div>
+    <fieldset class="pick"><legend>Wie lange wollt ihr spielen?</legend>
+      <label><input type="radio" name="len" value="1" checked><span>12 Karten, etwa 45 Minuten</span></label>
+      <label><input type="radio" name="len" value="2"><span>24 Karten, etwa 90 Minuten</span></label>
+      <label><input type="radio" name="len" value="9"><span>Alle Karten</span></label>
+    </fieldset>
+    <fieldset class="pick"><legend>Auch ernstere Themen wie Rente, Wehrdienst oder Spritpreise?</legend>
+      <label><input type="radio" name="deep" value="1" checked><span>Ja, dazumischen</span></label>
+      <label><input type="radio" name="deep" value="0"><span>Nein, heute nur leicht</span></label>
+    </fieldset>
+    <div><button type="submit">Spiel starten</button></div>
+  </form>
+</section>
+
+<style>
+#score{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.team{flex:1 1 200px;background:var(--deep);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.team.on{background:var(--sun);color:var(--ink)}
+.team b{flex:1;overflow-wrap:anywhere;line-height:1.2}.team output{font:400 28px "Paytone One",sans-serif;min-width:1.3em;text-align:center}
+.team button{min-height:44px;width:44px;padding:0;background:#fff;color:var(--ink);font-size:22px}
+</style>
+<div id="score" hidden></div>
+
+<style>
+#cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:20px}
+@media(min-width:900px){#cal{grid-template-columns:repeat(6,1fr)}}
+.sheet{padding:0;background:var(--paper);color:var(--ink);border-radius:8px;overflow:hidden;display:grid;box-shadow:0 7px 0 var(--deep);text-align:left;transition:transform .15s}
+button.sheet:hover:not(:disabled){transform:translateY(-4px)}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet span{padding:8px 12px 10px;display:grid;line-height:1.2}
+.sheet strong{font:400 20px "Paytone One",sans-serif}.sheet small{font-size:15px}
+.sheet:disabled{opacity:.45;cursor:default}
+</style>
+<section id="board"><h2 id="turn"></h2><p id="left"></p><div id="cal"></div></section>
+
+<style>
+#card{background:var(--paper);color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 10px 0 var(--deep);max-width:900px;margin:auto}
+#chead{display:grid;grid-template-columns:minmax(110px,190px) 1fr;align-items:center;gap:18px;background:var(--sun)}
+#chead svg{display:block;width:100%}
+#chead p{font-size:17px;padding:4px 12px 10px 0;line-height:1.35}
+#cbody{padding:clamp(18px,4vw,36px);display:grid;gap:18px}
+#chead h2{padding-top:8px}
+#q{font-size:clamp(24px,4vw,34px);line-height:1.22}
+.ans{background:var(--pink);border-radius:12px;padding:16px 18px;display:grid;gap:6px}
+.ans b{font:400 clamp(24px,4vw,34px)/1.15 "Paytone One",sans-serif}
+.tabu{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.tabu li{background:var(--ink);color:#fff;border-radius:8px;padding:6px 14px}
+#clock{font:400 56px/1 "Paytone One",sans-serif;color:#b01522}
+#give button{background:#fff;border:2px solid var(--ink)}#give button[aria-pressed=true]{background:var(--ink);color:#fff}
+#card button.alt{color:#fff}
+</style>
+<section id="card" hidden><div id="chead"></div><div id="cbody"></div></section>
+
+<style>
+#final,#end{max-width:900px;margin:auto}
+.stack2{display:grid;gap:18px}
+#podium{display:flex;align-items:flex-end;gap:10px;min-height:300px}
+#podium div{flex:1;background:var(--sun);color:var(--ink);border-radius:12px 12px 0 0;padding:14px 8px;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+#podium b{display:block;font:400 34px "Paytone One",sans-serif}
+</style>
+<section id="final" hidden><div class="stack2">
+  <h2>Finale: eure Schlagzeile 2026</h2>
+  <p>Jedes Team schreibt eine Zeitungsschlagzeile über euer Familienjahr. Sie muss wahr sein, darf aber schamlos übertreiben. Beispiel: „Sensation am Grill: Opa gibt Zange aus der Hand“.</p>
+  <p>Ihr habt fünf Minuten. Danach lest ihr alle vor und zeigt gleichzeitig auf die beste, nur nicht auf die eigene. Das Gewinnerteam bekommt 3 Punkte, bei Gleichstand alle Besten.</p>
+  <div class="row" id="fgive"></div><div><button id="toend">Zur Siegerehrung</button></div>
+</div></section>
+<section id="end" hidden><div class="stack2">
+  <h2 id="win"></h2><div id="podium"></div>
+  <p>Zum Abschluss sagt reihum jede Person einen Satz: „2027 freue ich mich auf …“</p>
+</div></section>
+<p id="tools" class="row" style="margin-top:34px" hidden><button class="alt" id="fin">Vorzeitig zum Finale</button><button class="alt" id="reset">Neues Spiel</button></p>
+</main>
+
+<style>
+#rules{background:var(--sun);color:var(--ink)}
+#rules .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:20px}
+#rules p{font-weight:400}
+#src{background:var(--deep)}#src a{color:#fff}#src .wrap{padding-block:26px;font-size:16px}
+#src ul{padding-left:20px;margin:10px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="rules"><div class="wrap">
+  <h2>So wird gespielt</h2>
+  <div class="g">
+    <div><h3>Ablauf</h3><p>Das Team am Zug wählt einen Monat und liest die Karte laut vor. Danach vergebt ihr die Punkte und das nächste Team ist dran. Ihr braucht nur Stifte und Zettel.</p></div>
+    <div><h3>Schätz mal</h3><p>Alle Teams schreiben verdeckt eine Zahl auf. Wer am nächsten liegt, bekommt 2 Punkte.</p></div>
+    <div><h3>Echt oder erfunden?</h3><p>Auf drei zeigen alle Teams den Daumen: hoch für echt, runter für erfunden. Jedes richtige Team bekommt 1 Punkt.</p></div>
+    <div><h3>Mach mal</h3><p>Eine Person aus dem Team am Zug erklärt oder spielt vor, das eigene Team rät. Geschafft in 60 Sekunden: 2 Punkte. Die Person hält das Gerät so, dass nur sie es sieht.</p></div>
+    <div><h3>Erzähl mal</h3><p>Hier gibt es kein Richtig. Das Team am Zug beginnt, alle dürfen mitreden. 1 Punkt gibt es für jedes Team mit einer Geschichte, die noch nicht alle kannten.</p></div>
+    <div><h3>Zwei Hausregeln</h3><p>Jede Person darf eine Karte ohne Begründung tauschen. Und bei Politik gilt: erst fragen, warum jemand so denkt, dann widersprechen.</p></div>
+  </div>
+</div></section>
+<section id="src"><div class="wrap"><details><summary>Woher die Meldungen stammen</summary>
+  <ul>
+    <li><a href="https://www.radiosaw.de/artikel/die-wichtigsten-ereignisse-des-jahres-2026">radio SAW: Chronik des Jahres 2026</a></li>
+    <li><a href="https://www.volksstimme.de/panorama/poolnudel-rekord-sauerteighotel-und-xxl-fischbrotchen-4379597">Volksstimme/dpa: Darüber lachte der Norden 2026</a></li>
+    <li><a href="https://www.ad-hoc-news.de/unterhaltung/kultur/kuriose-nachrichten-2026-46-zentimeter-schranke-wird-hingucker/70691936">dpa/AD HOC NEWS: Kuriose Nachrichten 2026</a></li>
+    <li><a href="https://gfds.de/wort-des-jahres-2026/">GfdS: Wörter des Jahres 2026</a></li>
+    <li><a href="https://www.infranken.de/deutschland/jugendwort-des-jahres-2026-das-bedeutet-ragebait-art-6402385">inFranken: Jugendwort des Jahres 2026</a></li>
+    <li><a href="https://www.finanzen.net/nachricht/aktien/suchstatistik-alphabet-aktie-google-jahresrueckblick-zeigt-wm-ostsee-wal-und-irankrieg-als-top-suchtrends-00-16109331">finanzen.net: Google-Suchtrends 2026</a></li>
+    <li><a href="https://newstime.joyn.de/themen/ostsee/buckelwal-timmy-autopsie-todesursache-232754">:newstime: Obduktion von Wal Timmy</a></li>
+    <li><a href="https://www.zdfheute.de/video/heute-nachrichten/album-2026-jahresrueckblick-100.html">ZDFheute: Album 2026</a></li>
+  </ul><p>Die erfundenen Meldungen haben wir uns für das Spiel ausgedacht. Die Auflösung nennt immer die wahre Geschichte.</p>
+</details></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const TOP=['Schneemänner','Olympia','Wal Timmy','Mondflug','ESC','Hitzerekord','Fußball-WM','Sonnenfinsternis','Matjesbrötchen','Jugendwort','James Bond','Jahresende'];
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,l=(d,s,w)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ART=[
+ r(0,0,120,84,'#8fd0ee')+c(100,16,9,'#fff3b8')+p('M0 62Q40 50 120 64V84H0z','#fff')+c(58,60,17,'#fff')+c(58,38,12,'#fff')+l('M58 77A17 17 0 0 0 75 60','#c4dfec',3)+p('M46 32Q58 10 70 32z','#cf2430')+r(45,29,26,5,'#ffd23f',2)+c(54,38,1.8,'#26365e')+c(62,38,1.8,'#26365e')+p('M58 41l13 3-13 2z','#f07a1c')+l('M42 56l-14-9M74 56l15-10','#7a4a2b',3)+[[14,20],[30,12],[88,34],[20,40],[106,44]].map(a=>c(a[0],a[1],2,'#fff')).join(''),
+ r(0,0,120,84,'#bfe0f5')+p('M0 84L38 22 62 56 84 30 120 84z','#7fa8d1')+p('M38 22L26 42l10-3 6 6 8-7z','#fff')+p('M84 30l-10 14 9-2 8 5 5-3z','#fff')+p('M44 0h12l8 28h-8zM76 0H64l-8 28h8z','#cf2430')+c(60,48,21,'#d79a12')+c(60,48,17,'#ffd23f')+p('M60 36l3.6 7.6 8.4 1-6.2 5.8 1.6 8.2-7.4-4-7.4 4 1.6-8.2-6.2-5.8 8.4-1z','#d79a12'),
+ r(0,0,120,84,'#ffd9c2')+c(94,24,11,'#ff8f6b')+p('M14 58C18 26 72 22 88 50q8 4 12-10-8-2-9-10 9 0 12 6 4-6 12-5-1 9-9 11 0 26-26 28H22z','#33557d')+p('M14 58Q40 66 78 58 66 74 24 70z','#dfe9f2')+l('M26 62q14 5 30 2M28 66q12 4 24 2','#9db4ca',1.5)+c(32,50,2.6,'#fff')+c(32,50,1.3,'#111')+l('M46 28q-2-12-10-14M46 28q2-12 10-13','#5aa9d6',3)+p('M0 66q10-6 20 0t20 0 20 0 20 0 20 0 20 0V84H0z','#2f86b8'),
+ r(0,0,120,84,'#22244f')+[[12,14],[30,30],[98,12],[110,40],[16,54],[70,10]].map(a=>c(a[0],a[1],1.5,'#fff')).join('')+c(92,72,34,'#e9e3d2')+c(80,58,5,'#cbc3ad')+c(100,64,7,'#cbc3ad')+`<g transform="rotate(38 48 40)">`+p('M36 50l-9 14h12zM60 50l9 14H57z','#cf2430')+p('M48 4q16 18 12 52H36Q32 22 48 4z','#fff')+p('M48 4q16 18 12 52h-6Q58 24 48 4z','#cfd6e4')+c(48,28,6,'#5aa9d6')+p('M42 57h12l-6 18z','#ffd23f')+'</g>',
+ r(0,0,120,84,'#7a2a86')+p('M0 0h30l26 84H0z','#93409f')+p('M120 0H92L66 84h54z','#93409f')+r(0,70,120,14,'#4d1457')+p('M48 40h24l-6 40H54z','#2b0f12')+c(60,28,16,'#d6d9e2')+l('M46 22q14 8 28 0M45 30q15 9 30 0M54 14q-4 14 0 28M66 14q4 14 0 28','#8c91a3',1.6)+r(45,38,30,6,'#ffd23f',3)+[[20,20],[98,24],[28,50],[94,54]].map(a=>p(`M${a[0]} ${a[1]-6}l2 4 4 2-4 2-2 4-2-4-4-2 4-2z`,'#ffd23f')).join(''),
+ r(0,0,120,84,'#ff9d3c')+c(82,34,22,'#ffe27a')+l('M82 4v-2M106 14l5-5M112 36h6M104 56l5 5M58 12l-4-4','#ffe27a',4)+r(28,8,16,54,'#fff',8)+c(36,66,13,'#fff')+c(36,66,9,'#cf2430')+r(33,14,6,50,'#cf2430',3)+l('M48 18h6M48 28h6M48 38h6M48 48h6','#2b0f12',2)+p('M56 84q10-14 26-14t26 14z','#e8c07a'),
+ r(0,0,120,84,'#9ad6f2')+r(0,56,120,28,'#4ea64b')+r(22,14,76,4,'#fff')+r(22,14,4,46,'#fff')+r(94,14,4,46,'#fff')+l('M34 18v40M46 18v40M58 18v40M70 18v40M82 18v40M26 28h68M26 38h68M26 48h68','#d8eef8',1)+c(60,62,15,'#fff')+p('M60 53l7 5-3 9h-8l-3-9z','#2b0f12')+l('M60 53v-6M67 58l7-2M64 67l4 7M56 67l-4 7M53 58l-7-2','#2b0f12',2),
+ r(0,0,120,84,'#2d2350')+c(60,36,30,'#5b3f86')+c(60,36,25,'#ffe27a')+c(56,34,23,'#171129')+p('M0 72q30-14 60-4t60-2v18H0z','#120d22')+c(34,64,5,'#120d22')+c(50,62,5,'#120d22')+c(84,62,6,'#120d22')+r(45,60,10,3,'#ffd23f',1),
+ r(0,0,120,84,'#ffe3a3')+r(0,60,120,24,'#5aa9d6')+p('M-4 40Q60 22 124 40V50H-4z','#d98d3c')+p('M-4 40Q60 22 124 40V43Q60 27-4 43z','#f0b464')+l('M-2 52q10 6 20 0t20 0 20 0 20 0 20 0 24 0','#58b04f',5)+p('M4 50h96l10-7-2 9 4 8-12-5H4z','#a9bccb')+[[26,56],[48,56],[70,56]].map(a=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="7" ry="3" fill="none" stroke="#fff" stroke-width="2"/>`).join('')+p('M-4 58h128v6Q60 74-4 64z','#d98d3c'),
+ r(0,0,120,84,'#ffc2cc')+p('M10 12h70q8 0 8 8v24q0 8-8 8H38L24 64V52H18q-8 0-8-8z','#cf2430')+`<text x="49" y="40" text-anchor="middle" font-family="Paytone One,Arial Black,sans-serif" font-size="22" fill="#fff">Hä?</text>`+p('M62 48h42q6 0 6 6v14q0 6-6 6h-6v8l-10-8H62q-6 0-6-6V54q0-6 6-6z','#ffd23f')+c(74,61,3,'#2b0f12')+c(84,61,3,'#2b0f12')+c(94,61,3,'#2b0f12'),
+ r(0,0,120,84,'#1c1c24')+c(60,42,38,'#f4efe4')+p('M36 84Q36 48 60 46T84 84z','#1c1c24')+p('M53 47l7 9 7-9 4 4-11 33-11-33z','#fff')+c(60,32,13,'#d9a47e')+p('M46 30q2-15 16-14 13 1 12 14-10-8-28 0z','#3b2417')+p('M60 54l-8-4v9zM60 54l8-4v9z','#cf2430'),
+ r(0,0,120,84,'#17375c')+p('M0 70q60-12 120 0v14H0z','#fff')+r(55,64,10,12,'#7a4a2b')+p('M60 10l17 22H43z','#3d9a50')+p('M60 22l22 24H38z','#338945')+p('M60 36l28 30H32z','#2a7439')+p('M60 2l2.5 5.5 6 .8-4.4 4 1.2 6L60 15.300l-5.300 3 1.2-6-4.400-4 6-.8z','#ffd23f')+[[54,30],[66,42],[50,46],[72,58],[56,58],[42,62]].map((a,i)=>c(a[0],a[1],3,i%2?'#ffd23f':'#cf2430')).join('')+[[14,20],[28,44],[100,18],[96,46],[110,30]].map(a=>c(a[0],a[1],2,'#fff')).join('')
+].map(s=>`<svg viewBox="0 0 120 84" aria-hidden="true">${s}</svg>`);
+
+const NAME={S:'Schätz mal',E:'Echt oder erfunden?',M:'Mach mal',T:'Erzähl mal',D:'Erzähl mal, mit Tiefgang'};
+const HOW={S:'Alle Teams schreiben eine Zahl auf. Die nächste Zahl gewinnt.',E:'Alle stimmen gleichzeitig ab: Daumen hoch oder runter.',M:'60 Sekunden, eine Person macht, das eigene Team rät.',T:'Das Team am Zug beginnt, dann sind alle dran.',D:'Erst zuhören, dann antworten. Es gibt kein Richtig.'};
+const PTS={S:2,E:1,M:2,T:1,D:1};
+// [Monat, Art, Frage, Auflösung oder Begriff, Hintergrund, Zusatz]
+const C=[
+[0,'S','Ein Anschlag auf eine Kabelbrücke legte im Januar den Südwesten Berlins lahm. Wie viele Haushalte waren ohne Strom?','Rund 45.000 Haushalte','Tagelang gab es dort keine Heizung, keinen Herd und kein Handynetz.'],
+[0,'E','An der Hamburger Alster bauten Passanten eine ganze Parade aus Schneemännern. Einer trug eine Babysocke als Mütze.','Echt','Es waren Dutzende Figuren auf den Brücken, mit Blaubeeren als Augen.'],
+[0,'M','Erkläre den Begriff, ohne die verbotenen Wörter zu sagen.','Polarlicht','Am 19. Januar leuchteten Polarlichter über weiten Teilen Deutschlands.',['Himmel','Norden','grün','Nacht']],
+[0,'T','Stellt euch vor, bei euch fällt drei Tage lang der Strom aus. Was fehlt euch zuerst, und was macht ihr stattdessen?','','Im Januar erlebten das Zehntausende in Berlin.','Die Älteste oder der Älteste am Tisch erzählt: Wie war ein Winterabend in deiner Kindheit?'],
+[0,'D','Rund 700.000 junge Menschen sollten Post zum neuen Wehrdienst bekommen. Wie sollte jemand mit 18 etwas für die Gemeinschaft tun, falls überhaupt?','','Die Fragebögen gehören zum neuen Wehrdienst, der im Januar anlief.','Und umgekehrt: Was könnten Menschen ab 65 beitragen?'],
+[1,'S','Wie viele Medaillen holte Deutschland bei den Olympischen Winterspielen in Mailand und Cortina?','26 Medaillen','Das reichte für Platz 5. Norwegen wurde Erster.'],
+[1,'E','Eine einzelne Pokémon-Karte mit Pikachu wurde für rund 16,5 Millionen Dollar versteigert.','Echt','Es war die seltene Karte „Pikachu Illustrator“. Zeit, die alten Kinderzimmer zu durchsuchen.'],
+[1,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Curling','Bei Olympia gewannen die Schwedinnen Gold im Curling.'],
+[1,'T','Deutschland verlor das Finale der Handball-EM 27:34 gegen Dänemark. Worin bist du in dieser Familie der ewige Zweite, und wer steht auf Platz eins?','','Das Finale war am 1. Februar.','Platz eins darf sich kurz verteidigen.'],
+[1,'D','Im Februar streikten Beschäftigte bei Bus und Bahn. Wofür würdest du streiken, in der Schule, im Beruf oder zu Hause?','','Am 2. Februar gab es Warnstreiks bei kommunalen Verkehrsbetrieben.','Hat jemand am Tisch schon einmal gestreikt? Wofür?'],
+[2,'S','Buckelwal Timmy hielt das ganze Land in Atem. Wie viele Meter war der Wal lang?','12,2 Meter','Er wog schätzungsweise 16 bis 17 Tonnen. Und Timmy war ein Weibchen.'],
+[2,'E','Für Unentschlossene gab es einen „Wal-O-Mat“ mit 19 Fragen zum gestrandeten Wal. Die Idee entstand bei einem Weinabend.','Echt','Die Seite wurde in wenigen Tagen über 80.000 Mal aufgerufen.'],
+[2,'M','Erkläre den Begriff, ohne die verbotenen Wörter zu sagen.','Buckelwal','Der Wal strandete ab März mehrfach an der Ostseeküste.',['Timmy','Ostsee','groß','schwimmen']],
+[2,'T','Timmy retten oder in Ruhe lassen? Eine Hälfte des Tisches ist dafür, die andere dagegen. Eine Minute pro Seite, dann tauscht ihr die Meinung.','','Der Wal wurde mit einem Lastkahn Richtung Nordsee gebracht, starb aber im Mai vor der Insel Anholt.','Welches Tier hat dich in deinem Leben am meisten berührt?'],
+[2,'D','„Digitale Gewalt“ wurde Platz 2 beim Wort des Jahres. Welche eine Regel fürs Internet würdet ihr als Familie sofort einführen?','','Im März gingen in Berlin viele Menschen gegen digitale Gewalt auf die Straße.','Die Jüngsten sagen zuerst, wie es im Netz wirklich zugeht.'],
+[3,'S','Sabastian Sawe lief in London als erster Mensch offiziell einen Marathon unter zwei Stunden. Wie viele Sekunden blieb er darunter?','30 Sekunden','Seine Zeit war 1:59:30 Stunden.'],
+[3,'E','Die Crew von Artemis 2 landete auf dem Mond und spielte dort das erste Fußballspiel der Raumfahrt.','Erfunden','Die Crew umrundete den Mond, ohne zu landen. Dabei flog sie weiter von der Erde weg als je ein Mensch zuvor.'],
+[3,'M','Erkläre den Begriff, ohne die verbotenen Wörter zu sagen.','Tankstelle','Seit dem 1. April dürfen Tankstellen ihre Preise nur noch einmal am Tag erhöhen, um 12 Uhr.',['Benzin','Diesel','Auto','teuer']],
+[3,'T','Einmal um den Mond fliegen: Wer von euch würde sofort einsteigen, wer nie im Leben, und was müsste mit ins Handgepäck?','','Im April flogen Menschen mit Artemis 2 um den Mond.','Wer erinnert sich an die Mondlandung 1969? Wo hast du sie gesehen?'],
+[3,'D','Diesel kostete im April erstmals über 2,50 Euro. Worauf hast du 2026 verzichtet, weil es zu teuer war, und was hast du trotzdem gekauft?','','Der „Tankrabatt“ kam auf Platz 6 der Wörter des Jahres.','Was hat früher ein Brötchen gekostet? Alle schätzen, die Älteren lösen auf.'],
+[4,'S','Sarah Engels trat für Deutschland beim Eurovision Song Contest an. Auf welchem Platz landete sie?','Platz 23','Gewonnen hat Bulgarien mit dem Lied „Bangaranga“.'],
+[4,'E','In Kiel eröffnete ein Hotel für Sauerteige. Für 20 Euro pro Woche wird das Glas während des Urlaubs versorgt.','Echt','Es heißt „The Grand Dough“ und hat Platz für bis zu 15 Gläser. Einige Gäste sind 50 bis 60 Jahre alt.'],
+[4,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Elmo fährt Motorrad','In Schwerin fuhr ein Krankenpfleger als Elmo verkleidet Motorrad.'],
+[4,'T','Arda Saatçi lief über 600 Kilometer bis nach Los Angeles, in 123 Stunden. Was war das Anstrengendste, das du je durchgezogen hast?','','Er kam am 10. Mai an.','Und bei welcher Sache hast du mit gutem Gewissen aufgegeben?'],
+[4,'D','Cem Özdemir wurde der erste Ministerpräsident mit türkischen Wurzeln. Woher kommt eigentlich unsere Familie, und wer ist am weitesten gezogen?','','Er regiert seit dem 13. Mai Baden-Württemberg.','Gibt es ein Wort, ein Rezept oder ein Lied, das von dort geblieben ist?'],
+[5,'S','Am 27. Juni fiel in Möckern-Drewitz der deutsche Hitzerekord. Wie viel Grad wurden gemessen? Mit einer Stelle hinter dem Komma!','41,8 Grad','Der alte Rekord lag bei 41,2 Grad und stammte aus dem Juli 2019.'],
+[5,'E','Stuttgart 21 wurde im Juni überraschend eröffnet, fast zwei Jahre früher als geplant.','Erfunden','Die Eröffnung wurde im Juni erneut verschoben, und zwar auf Dezember 2031.'],
+[5,'M','Erkläre den Begriff, ohne die verbotenen Wörter zu sagen.','Poolnudel','In einem Bremer Freibad trieben 434 Menschen gleichzeitig auf Poolnudeln. Der alte Rekord lag bei 330.',['schwimmen','Wasser','lang','Schaumstoff']],
+[5,'T','Verratet euren besten Trick gegen Hitze. Danach wählt der Tisch den genialsten und den peinlichsten.','','Der Juni 2026 brachte gleich mehrere Hitzerekorde.','An welchen Sommer in deinem Leben denkst du am liebsten zurück?'],
+[5,'D','Die Rentenkommission legte 33 Empfehlungen vor. Bis zu welchem Alter möchtest du arbeiten, und was machst du am ersten freien Montag?','','Der Bericht erschien am 23. Juni.','Wer schon in Rente ist: Was hat dir vorher keiner gesagt?'],
+[6,'S','Taylor Swift und Travis Kelce heirateten im Madison Square Garden. Wie viele Gäste waren da?','Rund 1.000 Gäste','Die Einladung kam Berichten zufolge mit Schweigepflicht und Handyverbot.'],
+[6,'E','Nach dem frühen WM-Aus wurde Thomas Müller neuer Bundestrainer.','Erfunden','Neuer Bundestrainer wurde Jürgen Klopp. Sein Vertrag läuft bis 2030.'],
+[6,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Elfmeterschießen','Deutschland schied bei der WM im Elfmeterschießen gegen Paraguay aus. Weltmeister wurde Spanien.'],
+[6,'T','Du bist jetzt Jürgen Klopp. Halte eine 30-Sekunden-Kabinenansprache, die diese Familie zum Abwasch motiviert.','','Klopp wurde am 24. Juli Bundestrainer.','Mindestens eine Person aus jedem Team versucht es.'],
+[6,'D','Der Kölner Dom kostet für Touristen seit Juli 12 Euro Eintritt. Was sollte immer kostenlos bleiben, und wofür würdet ihr gern mehr zahlen?','','Gottesdienst und Gebet sind weiterhin frei.','Welcher Ort ist für dich unbezahlbar?'],
+[7,'S','Am 12. August gab es eine Sonnenfinsternis. Wie viel Prozent der Sonne waren in Deutschland höchstens verdeckt?','Rund 90 Prozent','Je nach Ort waren es 85 bis 90 Prozent. Total war die Finsternis in Spanien.'],
+[7,'E','Im Streit mit Kanada nannte Donald Trump den Ontariosee „Lake America“.','Echt','Das war im August, mitten im Zollstreit der beiden Länder.'],
+[7,'M','Erkläre den Begriff, ohne die verbotenen Wörter zu sagen.','Sonnenfinsternis','„Sonnenfinsternis“ war 2026 auch bei Google sehr gefragt.',['Mond','dunkel','Brille','August']],
+[7,'T','Das Niedrigwasser in Rhein und Donau brachte allerlei Fundstücke ans Licht. Was käme zum Vorschein, wenn man bei euch den Keller trockenlegt?','','„Niedrigwasser“ kam auf Platz 9 der Wörter des Jahres.','Welchen verlorenen Gegenstand würdest du gern wiederfinden?'],
+[7,'D','Der Sommer war heiß und trocken. Was habt ihr in eurer Umgebung schon verändert gesehen, und was würdet ihr als Familie anders machen?','','Auf dem Rhein kam die Schifffahrt zeitweise zum Erliegen.','Die Älteren erzählen, wie Sommer und Winter früher waren.'],
+[8,'S','In Bremen entstand ein riesiges Matjesbrötchen. Wie viele Meter war es lang?','51,87 Meter','Es schlug den Rostocker Rekord um fast zehn Meter und wurde danach verteilt.'],
+[8,'E','In Japan leben mehr als 100.000 Menschen, die 100 Jahre oder älter sind.','Echt','Im September waren es 107.677, fast 8.000 mehr als im Vorjahr.'],
+[8,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Tennisspieler gewinnt einen Pokal','Alexander Zverev gewann 2026 die French Open und die US Open.'],
+[8,'T','Die neue Pisa-Studie sorgte für Aufregung. Jede Generation stellt den anderen eine Frage, die in ihrer Schulzeit jedes Kind beantworten konnte.','','Die Studie erschien am 8. September.','Welche Lehrerin oder welchen Lehrer vergisst du nie?'],
+[8,'D','2026 wurde in fünf Bundesländern gewählt. Welches Problem würdet ihr als Ministerpräsidentin oder Ministerpräsident zuerst anpacken? Parteien bleiben ungenannt.','','Gewählt wurde im Südwesten, in Sachsen-Anhalt, Mecklenburg-Vorpommern und Berlin.','Findet ein Problem, bei dem der ganze Tisch einig ist.'],
+[9,'S','Rund eine Million Stimmen gab es beim Jugendwort des Jahres. Wie viel Prozent bekam der Sieger?','36,5 Prozent','Platz 2 war mit 33,8 Prozent dicht dran.'],
+[9,'E','Das Jugendwort des Jahres 2026 ist „Gute Käse“.','Erfunden','Gewonnen hat „Ragebait“. „Gute Käse“ stand aber wirklich unter den letzten Zehn.'],
+[9,'M','Die älteste Person im Team erklärt, was diese Wörter wohl bedeuten. Die jüngste am Tisch entscheidet, ob es gilt. Zwei von drei genügen.','„Ragebait“, „Peak“ und „Crashout“','Ragebait: jemanden absichtlich provozieren. Peak: das Beste vom Besten. Crashout: völlig ausrasten.','OFFEN'],
+[9,'T','Galeria meldete im Oktober wieder Insolvenz an. Welche Erinnerung habt ihr an ein Kaufhaus, und was war euer aufregendster Einkauf?','','Es war der vierte Antrag in sechs Jahren.','Die Jüngeren erklären, wie sie heute einkaufen.'],
+[9,'D','Unter dem Motto „Gen Z regelt“ gingen Ende Oktober junge Leute auf die Straße. Was läuft für die Jungen gerade schief, und wogegen haben die Älteren früher protestiert?','','„Jugendproteste“ kam auf Platz 7 der Wörter des Jahres. Einige Demos endeten mit Krawallen.','Was sollten Ältere und Jüngere voneinander wissen?'],
+[10,'S','Der Brite Karl Bushby kam nach Hause, nachdem er zu Fuß um die Welt gegangen war. Wie viele Jahre war er unterwegs?','28 Jahre','Geplant waren zwölf. Er legte rund 50.000 Kilometer zurück, teils sogar schwimmend.'],
+[10,'E','Der neue James Bond ist ein Deutscher: Elyas M’Barek bekam die Rolle.','Erfunden','Neuer James Bond ist der Brite Robert Pattinson.'],
+[10,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Geheimagent schleicht sich zum Kühlschrank','Seit November steht fest, dass Robert Pattinson den nächsten James Bond spielt.'],
+[10,'T','Als Microsoft 365 ausfiel, tauften Spaßvögel es „Microsoft 364“. Wann hat dich die Technik so richtig im Stich gelassen?','','Die Störung dauerte am 13. November mehrere Stunden.','Welches Gerät von früher war besser als jedes von heute?'],
+[10,'D','Künstliche Intelligenz war 2026 überall. Was darf sie euch gern abnehmen, und was soll immer ein Mensch tun?','','Auch unter den zehn stärksten Google-Suchtrends in Deutschland war ein KI-Modell.','Welche Erfindung hat dein Leben am stärksten verändert?'],
+[11,'S','In Köln-Weidenpesch steht eine kuriose Mini-Schranke, die sich täglich brav hebt und senkt. Wie viele Zentimeter ist sie hoch?','46 Zentimeter','Sie ist ein Platzhalter und wird verlängert, wenn dort mehr Verkehr fließt.'],
+[11,'E','Das Wort des Jahres 2026 ist „Timmy-Krimi“.','Erfunden','Wort des Jahres ist „Anpassungskrise“. „Timmy-Krimi“ schaffte es immerhin auf Platz 10.'],
+[11,'M','Spiele den Begriff ohne Worte und ohne Geräusche vor.','Einbrecher isst Pudding','In Bielefeld ertappte ein Wirt einen Einbrecher beim Puddinglöffeln. Der Mann behauptete, dort zu arbeiten.'],
+[11,'T','„Anpassungskrise“ ist das Wort des Jahres. Jede Person nennt ihr eigenes Wort des Jahres 2026 und erklärt es in zwei Sätzen.','','Die Jury kürte es am 11. Dezember.','Stimmt ab: Welches wird euer Familienwort 2026?'],
+[11,'D','Der Irankrieg gehörte zu den größten Nachrichten des Jahres. Welche Meldung ist dir 2026 am nächsten gegangen, und was macht dir Hoffnung für 2027?','','Bei den Google-Schlagzeilen des Jahres stand er ganz oben.','Wer mag, erzählt, was in schweren Zeiten geholfen hat.']
+].map(([m,t,q,a,i,x],id)=>({id,m,t,q,a,i,x}));
+
+const NEW=()=>({v:1,view:'start',teams:['Schneemänner','Wale'],pts:[],turn:0,deck:[],cur:null,shown:0,marks:[],fm:[]});
+let S=NEW(),tick=0,secs=60;
+const KEY='rueckblick2026';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(len,deep){
+  const off=Math.floor(Math.random()*4),kinds=['S','E','M','T'];
+  return M.map((_,m)=>{
+    let set=[0,1,2,3].map(k=>kinds[(m*3+Math.floor(m/4)+off+k)%4]);
+    if(deep)set=len>5?[...set,'D']:set.map(k=>k=='T'&&Math.random()<.5?'D':k);
+    return set.slice(0,len).map(t=>C.find(c=>c.m==m&&c.t==t).id);
+  });
+}
+const names=()=>{$('names').innerHTML=S.teams.map((n,i)=>`<label for="t${i}">Team ${i+1}<input type="text" id="t${i}" maxlength="22" value="${esc(n)}"></label>`).join('');$('more').hidden=S.teams.length>3;$('less').hidden=S.teams.length<3};
+const keep=()=>S.teams=S.teams.map((n,i)=>$('t'+i)?$('t'+i).value.trim()||'Team '+(i+1):n);
+const stop=()=>{clearInterval(tick);tick=0};
+function draw(){
+  const v=S.view,play=v=='board'||v=='card'||v=='final',n=S.deck.flat().length;
+  for(const i of['start','card','final','end'])$(i).hidden=v!=i;
+  $('board').hidden=!(v=='board'||v=='start');$('score').hidden=!play;$('tools').hidden=v=='start';$('fin').hidden=v!='board';
+  $('turn').hidden=$('left').hidden=v=='start';
+  if(v=='start')names();
+  $('score').innerHTML=S.teams.map((t,i)=>`<div class="team${v!='final'&&i==S.turn?' on':''}"><b>${esc(t)}</b><button data-p="${i}" data-d="-1" aria-label="Punkt abziehen für ${esc(t)}">−</button><output>${S.pts[i]||0}</output><button data-p="${i}" data-d="1" aria-label="Punkt dazu für ${esc(t)}">+</button></div>`).join('');
+  $('turn').textContent=S.teams[S.turn]+': Welchen Monat nehmt ihr?';
+  $('left').textContent=n==1?'Noch eine Karte bis zum Finale.':'Noch '+n+' Karten bis zum Finale.';
+  $('cal').innerHTML=M.map((m,i)=>{const k=(S.deck[i]||[]).length,s=v=='start';return s?`<div class="sheet">${ART[i]}<span><strong>${m}</strong><small>${TOP[i]}</small></span></div>`:`<button class="sheet" data-m="${i}" ${k?'':'disabled'}>${ART[i]}<span><strong>${m}</strong><small>${k?k==1?'1 Karte':k+' Karten':'Abgerissen'}</small></span></button>`}).join('');
+  if(v=='card')card();
+  if(v=='final')$('fgive').innerHTML=S.teams.map((t,i)=>`<button class="alt" data-f="${i}" aria-pressed="${!!S.fm[i]}" style="${S.fm[i]?'background:#fff;color:var(--ink)':''}">${esc(t)}: ${S.fm[i]?'3 Punkte vergeben':'beste Schlagzeile'}</button>`).join('');
+  if(v=='end'){const o=S.teams.map((t,i)=>[t,S.pts[i]]).sort((a,b)=>b[1]-a[1]),top=o[0][1],w=o.filter(x=>x[1]==top).map(x=>x[0]);
+    $('win').textContent=w.length>1?'Gleichstand! Es gewinnen die Teams '+w.join(' und '):'Sieg für Team '+w[0];
+    $('podium').innerHTML=o.map(x=>`<div style="height:${90+190*Math.max(0,x[1])/Math.max(1,top)}px"><b>${x[1]}</b>${esc(x[0])}</div>`).join('')}
+  save();
+}
+function card(){
+  const k=C[S.cur],t=k.t,open=k.x=='OFFEN',talk=t=='T'||t=='D',done=talk||S.shown>1;
+  $('chead').innerHTML=ART[k.m]+`<div><h2>${NAME[t]}</h2><p>${M[k.m]}. ${HOW[t]}</p></div>`;
+  let h=`<p id="q">${esc(k.q)}</p>`;
+  if(t=='M'&&!done){
+    if(!open&&!S.shown)h+=`<p>Eine Person aus „${esc(S.teams[S.turn])}“ nimmt das Gerät. Alle anderen schauen weg.</p><div><button data-a="1">Begriff ansehen</button></div>`;
+    else h+=`<div class="ans"><b>${esc(k.a)}</b></div>`+(Array.isArray(k.x)?`<p>Verboten sind:</p><ul class="tabu">${k.x.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+`<div class="row"><button data-a="t">Minutenuhr starten</button><span id="clock" role="timer">60</span></div><div><button class="alt" data-a="2">Fertig</button></div>`;
+  }else if(!done)h+=`<div><button data-a="2">Auflösen</button></div>`;
+  else{
+    h+=talk?`<div class="ans"><p>${esc(k.x)}</p></div><p style="font-weight:400">Zur Erinnerung: ${esc(k.i)}</p>`:`<div class="ans"><b>${esc(k.a)}</b><p>${esc(k.i)}</p></div>`;
+    const s=PTS[t];
+    h+=`<div style="display:grid;gap:10px"><p>Wer bekommt ${s==1?'1 Punkt':s+' Punkte'}?</p><div class="row" id="give">${S.teams.map((n,i)=>`<button data-g="${i}" aria-pressed="${!!S.marks[i]}">${esc(n)}</button>`).join('')}</div></div><div><button data-a="n">Weiter</button></div>`;
+  }
+  if(!done&&S.shown==0||talk)h+=`<div><button class="alt" data-a="x">Karte tauschen</button></div>`;
+  $('cbody').innerHTML=h;
+}
+function go(v){stop();S.view=v;draw();$('score').scrollIntoView({block:'start'});if(v=='start'||v=='end')scrollTo(0,0)}
+$('more').onclick=()=>{keep();S.teams.push(['','','Sauerteige','Poolnudeln'][S.teams.length]);names()};
+$('less').onclick=()=>{keep();S.teams.pop();names()};
+$('setup').onsubmit=e=>{e.preventDefault();keep();const f=new FormData(e.target);S.pts=S.teams.map(()=>0);S.turn=0;S.fm=[];S.deck=build(+f.get('len'),f.get('deep')=='1');go('board')};
+$('score').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;S.pts[b.dataset.p]=Math.max(0,S.pts[b.dataset.p]+ +b.dataset.d);b.parentNode.querySelector('output').textContent=S.pts[b.dataset.p];save()};
+$('cal').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||S.view!='board')return;S.cur=S.deck[b.dataset.m].shift();S.shown=0;S.marks=[];go('card')};
+$('cbody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,k=C[S.cur];
+  if(b.dataset.g){const i=+b.dataset.g;S.marks[i]=!S.marks[i];S.pts[i]=Math.max(0,S.pts[i]+(S.marks[i]?1:-1)*PTS[k.t]);draw();$('give').children[i].focus();return}
+  if(a=='t'){stop();secs=60;$('clock').textContent=60;tick=setInterval(()=>{secs--;const c=$('clock');if(!c)return stop();c.textContent=secs>0?secs:'Zeit um!';if(secs<1)stop()},1000);b.textContent='Uhr neu starten';return}
+  if(a=='n'){S.turn=(S.turn+1)%S.teams.length;S.cur=null;go(S.deck.flat().length?'board':'final');return}
+  if(a=='x'){S.marks.forEach((m,i)=>{if(m)S.pts[i]=Math.max(0,S.pts[i]-PTS[k.t])});S.marks=[];
+    const inDeck=S.deck.flat(),o=shuffle(C.filter(c=>c.m==k.m&&c.id!=k.id&&c.t!='D'&&!inDeck.includes(c.id)));
+    if(o.length)S.cur=o[0].id;else{const d=S.deck[k.m];if(d.length){d.push(S.cur);S.cur=d.shift()}}
+    S.shown=0;go('card');return}
+  stop();S.shown=+a;draw();
+};
+$('fgive').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const i=+b.dataset.f;S.fm[i]=!S.fm[i];S.pts[i]=Math.max(0,S.pts[i]+(S.fm[i]?3:-3));draw()};
+$('toend').onclick=()=>go('end');$('fin').onclick=()=>go('final');
+let sure=0;
+$('reset').onclick=()=>{if(S.view!='end'&&!sure){sure=1;$('reset').textContent='Wirklich neu beginnen?';setTimeout(()=>{sure=0;$('reset').textContent='Neues Spiel'},4000);return}sure=0;$('reset').textContent='Neues Spiel';const t=S.teams;S=NEW();S.teams=t;go('start')};
+const boot=d=>{let o=d&&d.v?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.v==1)S=o;draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(S.view=='start')keep();return S});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
